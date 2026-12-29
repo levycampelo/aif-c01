@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulado AIF-C01 nº 2 - 65 questões (estilo prova)</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b2330;--mu:#5b6677;--bd:#d5dae2;--ac:#ff9900;--ac2:#232f3e;--ok:#1d8348;--okbg:#e6f4ea;--er:#b03a2e;--erbg:#fdecea;--sel:#fff4e0}
+@media (prefers-color-scheme:dark){:root{--bg:#10151c;--card:#1a212b;--tx:#e8ecf1;--mu:#9aa6b6;--bd:#33404f;--ac:#ff9900;--ac2:#e8ecf1;--ok:#5fd38d;--okbg:#14301f;--er:#ff8a7a;--erbg:#3a1a17;--sel:#33270f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:840px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.5rem;margin:.2em 0}
+h2{font-size:1.15rem;margin:1.2em 0 .5em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:20px;margin:14px 0}
+.muted{color:var(--mu);font-size:.92rem}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:.92rem;color:var(--mu)}
+.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:8px 0 14px}
+.bar>div{height:100%;background:var(--ac);transition:width .2s}
+.badge{display:inline-block;border:1px solid var(--bd);border-radius:20px;padding:2px 10px;font-size:.8rem;color:var(--mu)}
+.badge.flagged{border-color:var(--ac);color:var(--ac);font-weight:700}
+.qtext{font-size:1.08rem;font-weight:600;margin:10px 0 14px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--bd);border-radius:10px;padding:11px 13px;margin:9px 0;cursor:pointer;background:var(--card)}
+.opt:hover{border-color:var(--ac)}
+.opt.sel{border-color:var(--ac);background:var(--sel)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--er);background:var(--erbg)}
+.opt.locked{cursor:default}
+.opt input{margin-top:5px;accent-color:var(--ac)}
+.letter{font-weight:700;min-width:1.4em}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button{font:inherit;border-radius:9px;border:2px solid var(--ac2);background:var(--ac2);color:var(--bg);padding:9px 18px;cursor:pointer;font-weight:600}
+button.sec{background:transparent;color:var(--tx);border-color:var(--bd)}
+button.pri{background:var(--ac);border-color:var(--ac);color:#1b2330}
+button:disabled{opacity:.4;cursor:not-allowed}
+.fb{margin-top:14px;padding:12px 14px;border-radius:10px;border:1px solid var(--bd);font-size:.97rem}
+.fb.ok{background:var(--okbg);border-color:var(--ok)}
+.fb.bad{background:var(--erbg);border-color:var(--er)}
+.fb .src{margin-top:8px;font-size:.85rem;color:var(--mu);word-break:break-word}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.95rem}
+th,td{border-bottom:1px solid var(--bd);padding:7px 6px;text-align:left}
+.pill{border-radius:20px;padding:2px 10px;font-size:.82rem;font-weight:700}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.pill.bad{background:var(--erbg);color:var(--er)}
+.big{font-size:2.4rem;font-weight:800;line-height:1.1}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
+label.chk{display:flex;gap:8px;align-items:center;margin:8px 0;cursor:pointer}
+textarea{width:100%;min-height:130px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--bd);border-radius:8px;padding:8px;background:var(--bg);color:var(--tx)}
+.rv{border-top:1px solid var(--bd);padding-top:12px;margin-top:12px}
+.tags span{display:inline-block;background:var(--erbg);color:var(--er);border-radius:14px;padding:2px 10px;margin:3px 4px 3px 0;font-size:.85rem}
+.timer.late{color:var(--er);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px;margin:12px 0}
+button.cell{background:var(--card);color:var(--tx);border:2px solid var(--bd);padding:8px 4px;font-weight:600}
+button.cell.done{background:var(--okbg);border-color:var(--ok)}
+button.cell.flag{border-color:var(--ac);box-shadow:inset 0 0 0 2px var(--ac)}
+.legend span{margin-right:14px;font-size:.88rem;color:var(--mu)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+"use strict";
+const DOMAINS = {1:"Fundamentos de AI e ML",2:"Fundamentos de GenAI",3:"Aplicações de FMs",4:"Responsible AI",5:"Segurança e governança"};
+const G = "https://docs.aws.amazon.com/aws-certification/latest/ai-practitioner-01/";
+const SRC = {
+  guide:G+"ai-practitioner-01.html", d1:G+"ai-practitioner-01-domain1.html", d2:G+"ai-practitioner-01-domain2.html",
+  d3:G+"ai-practitioner-01-domain3.html", d4:G+"ai-practitioner-01-domain4.html", d5:G+"ai-practitioner-01-domain5.html",
+  sv:"https://aws.amazon.com/compare/the-difference-between-machine-learning-supervised-and-unsupervised/",
+  rl:"https://aws.amazon.com/what-is/reinforcement-learning/",
+  inf:"https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model.html",
+  bt:"https://docs.aws.amazon.com/sagemaker/latest/dg/batch-transform.html",
+  tr:"https://docs.aws.amazon.com/transcribe/latest/dg/what-is.html",
+  polly:"https://docs.aws.amazon.com/polly/latest/dg/what-is.html",
+  transl:"https://docs.aws.amazon.com/translate/latest/dg/what-is.html",
+  compr:"https://docs.aws.amazon.com/comprehend/latest/dg/what-is.html",
+  lex:"https://docs.aws.amazon.com/lexv2/latest/dg/what-is.html",
+  gen:"https://aws.amazon.com/what-is/generative-ai/",
+  emb:"https://aws.amazon.com/what-is/embeddings-in-machine-learning/",
+  fm:"https://aws.amazon.com/what-is/foundation-models/",
+  price:"https://aws.amazon.com/bedrock/pricing/",
+  param:"https://docs.aws.amazon.com/bedrock/latest/userguide/inference-parameters.html",
+  kb:"https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-it-works.html",
+  cust:"https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models.html",
+  prep:"https://docs.aws.amazon.com/bedrock/latest/userguide/model-customization-prepare.html",
+  rlhf:"https://aws.amazon.com/what-is/reinforcement-learning-from-human-feedback/",
+  pm:"https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
+  pt:"https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
+  ev:"https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+  pe:"https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-engineering-guidelines.html",
+  agc:"https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html",
+  js:"https://docs.aws.amazon.com/sagemaker/latest/dg/studio-jumpstart.html",
+  kiro:"https://kiro.dev/docs/", strands:"https://strandsagents.com/latest/",
+  gr:"https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+  mc:"https://docs.aws.amazon.com/sagemaker/latest/dg/model-cards.html",
+  bias:"https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-detect-data-bias.html",
+  macie:"https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html",
+  pl:"https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html",
+  dp:"https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html",
+  cfg:"https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html",
+  ct:"https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html",
+  insp:"https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html",
+  sm:"https://aws.amazon.com/ai/generative-ai/security/scoping-matrix/",
+  dl:"https://aws.amazon.com/what-is/deep-learning/",
+  mlops:"https://aws.amazon.com/what-is/mlops/",
+  quick:"https://docs.aws.amazon.com/quicksuite/latest/userguide/what-is.html",
+  bedrock:"https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+  evm:"https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation-metrics.html",
+  artifact:"https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html",
+  ta:"https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html",
+  gen_:"Conceito geral, não lido em página oficial da AWS: confirme na fonte antes da prova."
+};
+
+/* o: [texto, correta?]. sel: nº de respostas. d: domínio. k: tema. s: chave da fonte. */
+const Q = [
+/* ===== D1: Fundamentos de AI e ML (13) ===== */
+{id:1,d:1,k:"Supervisionado x não supervisionado",sel:1,
+ t:"Um banco quer sinalizar transações com comportamento muito diferente do padrão de cada cliente. Ele não tem nenhum histórico de transações marcadas como fraude. Qual abordagem é a mais adequada?",
+ o:[["Detecção de anomalias com aprendizado não supervisionado",1],["Classificação supervisionada com regressão logística",0],["Regressão linear para prever o valor da próxima transação",0],["Aprendizado por reforço com recompensa por fraude detectada",0]],
+ e:"Sem rótulos de fraude, não há como treinar um classificador supervisionado. A AWS cita técnicas não supervisionadas de densidade de probabilidade para detectar valores fora do normal. A regressão linear prevê um valor, e o reforço exige um ambiente com recompensas.",s:"sv"},
+{id:2,d:1,k:"Supervisionado x não supervisionado",sel:2,
+ t:"Uma empresa tem cinco conjuntos de dados. Em quais DOIS é possível treinar diretamente um modelo de aprendizado supervisionado?",
+ o:[["Raios-X com o laudo de um radiologista indicando normal ou anormal",1],["Consumo mensal de energia, em kWh, medido em cada residência",1],["Registros de navegação de clientes, sem nenhuma categoria atribuída",0],["Cestas de compras, para descobrir quais itens saem juntos",0],["Milhares de artigos de notícias sem tema nem classificação",0]],
+ e:"Aprendizado supervisionado exige o resultado conhecido em cada exemplo (o rótulo). O laudo é o rótulo de uma classificação, e o consumo medido é o alvo de uma regressão. Os outros três não têm rótulos e servem para clustering, regras de associação ou modelagem de tópicos.",s:"sv"},
+{id:3,d:1,k:"Overfitting e underfitting",sel:1,
+ t:"Durante o treinamento, o erro nos dados de treino continua caindo a cada época, mas o erro nos dados de validação começou a subir. Qual ação é a mais adequada?",
+ o:[["Interromper o treino mais cedo e aplicar regularização",1],["Treinar por mais épocas até o erro de validação cair",0],["Adicionar camadas para o modelo aprender mais padrões",0],["Avaliar o modelo usando os próprios dados de treino",0]],
+ e:"Erro de treino caindo enquanto o de validação sobe é o sinal típico de overfitting: o modelo começa a decorar o treino. Parar mais cedo e regularizar ajudam a generalizar. Mais épocas e mais camadas agravam o problema, e avaliar no treino esconde o problema.",s:"gen_"},
+{id:4,d:1,k:"Overfitting e underfitting",sel:1,
+ t:"Uma equipe testou quatro versões de um modelo de classificação. Qual resultado indica underfitting?",
+ o:[["Treino com 61% de acurácia e validação com 59%",1],["Treino com 99% de acurácia e validação com 71%",0],["Treino com 94% de acurácia e validação com 92%",0],["Treino com 97% de acurácia e validação com 96%",0]],
+ e:"Underfitting é desempenho ruim nos dois conjuntos: o modelo é simples demais. 99% contra 71% é overfitting (bom no treino, ruim em dados novos). As outras duas mostram um bom ajuste, com desempenho alto e parecido nos dois conjuntos.",s:"gen_"},
+{id:5,d:1,k:"Overfitting e underfitting",sel:1,
+ t:"Um cientista de dados diz que o modelo tem alta variância. O que isso indica na prática?",
+ o:[["O modelo é sensível demais aos dados de treino e generaliza mal",1],["O modelo é simples demais e erra até nos dados de treino",0],["Os dados de treino têm poucos exemplos de alguns grupos",0],["O modelo demora demais para responder a cada requisição",0]],
+ e:"Alta variância está ligada ao overfitting: o modelo se ajusta demais aos detalhes e ao ruído do treino. Ser simples demais corresponde a alto bias (underfitting). Grupos sub-representados são viés nos dados, e latência é outro assunto.",s:"gen_"},
+{id:6,d:1,k:"Métricas de ML",sel:1,
+ t:"Em um dataset, 99% das transações são legítimas. Um modelo que sempre responde 'legítima' atinge 99% de acurácia, mas nunca detecta fraude. Qual métrica expõe esse problema?",
+ o:[["Recall da classe fraude",1],["Acurácia geral do modelo",0],["BLEU sobre as previsões",0],["Latência média de inferência",0]],
+ e:"Com classes desbalanceadas, a acurácia engana. O recall mede quantos dos casos realmente positivos (fraudes) o modelo encontrou, e aqui ele seria 0. O F1 também revelaria o problema. BLEU avalia traduções e latência não mede qualidade.",s:"gen_"},
+{id:7,d:1,k:"Métricas de ML",sel:1,
+ t:"Um modelo indica contas para auditoria manual. Cada auditoria é cara, então a equipe só quer auditar quando houver alta certeza de irregularidade. Qual métrica priorizar?",
+ o:[["Precision",1],["Recall",0],["ROUGE",0],["Top P",0]],
+ e:"O erro caro é o falso positivo (auditar uma conta regular). A precision mede, entre as contas indicadas, quantas eram de fato irregulares. Priorizar recall aumentaria as indicações e o custo. ROUGE avalia resumos e Top P é parâmetro de inferência.",s:"gen_"},
+{id:8,d:1,k:"Serviços de IA prontos",sel:2,
+ t:"Uma empresa tem milhares de contratos escaneados em PDF. Ela quer extrair o texto e depois identificar nomes de pessoas, organizações e datas citadas, sem treinar modelos. Quais DOIS serviços combinar?",
+ o:[["Amazon Textract",1],["Amazon Comprehend",1],["Amazon Rekognition",0],["Amazon Transcribe",0],["Amazon Polly",0]],
+ e:"O Textract extrai texto, tabelas e campos de documentos escaneados. O Comprehend reconhece entidades (pessoas, lugares, organizações) no texto. O Rekognition analisa imagens e vídeos, o Transcribe converte áudio em texto e o Polly converte texto em fala.",s:"compr"},
+{id:9,d:1,k:"Serviços de IA prontos",sel:1,
+ t:"Uma rede social quer identificar automaticamente objetos, cenas e conteúdo impróprio nas fotos e vídeos que os usuários publicam, com o MENOR esforço de desenvolvimento. Qual serviço atende?",
+ o:[["Amazon Rekognition",1],["Amazon Comprehend",0],["Amazon Textract",0],["Amazon Transcribe",0]],
+ e:"O Rekognition é o serviço gerenciado de análise de imagens e vídeos. O Comprehend analisa texto, o Textract extrai dados de documentos e o Transcribe converte fala em texto.",s:"gen_"},
+{id:10,d:1,k:"Tipos de inferência",sel:1,
+ t:"Um e-commerce precisa avaliar o risco de fraude no momento do pagamento, com resposta em menos de 100 milissegundos e tráfego constante o dia todo. Qual opção de inferência do SageMaker AI usar?",
+ o:[["Endpoint de real-time inference",1],["Endpoint de Serverless Inference",0],["Endpoint de asynchronous inference",0],["Job de batch transform",0]],
+ e:"Real-time é indicada para cargas interativas com baixa latência. A serverless pode ter cold start, a assíncrona enfileira requisições longas e o batch transform processa datasets inteiros sem endpoint.",s:"inf"},
+{id:11,d:1,k:"Tipos de dados",sel:1,
+ t:"Uma distribuidora tem as vendas diárias de cada produto nos últimos três anos e quer prever as vendas das próximas semanas. Qual tipo de dado é esse?",
+ o:[["Série temporal",1],["Dado não estruturado de imagem",0],["Texto não rotulado",0],["Dado de áudio",0]],
+ e:"Valores registrados em sequência ao longo do tempo formam uma série temporal, um dos tipos de dados citados no guia, típico de problemas de previsão (forecasting).",s:"d1"},
+{id:12,d:1,k:"MLOps",sel:1,
+ t:"Uma equipe treina várias versões de um modelo por mês e precisa catalogar cada versão, registrar aprovações e saber qual está em produção. Qual componente de MLOps atende?",
+ o:[["Um model registry",1],["Um feature store",0],["Um banco de dados vetorial",0],["Uma knowledge base de RAG",0]],
+ e:"A AWS descreve o model registry como o componente para acompanhar vários modelos (MLOps nível 2). O feature store padroniza as features usadas no treino e na inferência, e banco vetorial e knowledge base servem a aplicações de RAG.",s:"mlops"},
+{id:13,d:1,k:"Hierarquia de AI",sel:1,
+ t:"Qual afirmação descreve corretamente a relação entre ML, deep learning e IA generativa?",
+ o:[["Deep learning é parte do ML, e a GenAI usa deep learning para gerar conteúdo",1],["ML é parte do deep learning, e a GenAI não usa redes neurais",0],["Deep learning e ML são independentes, e a GenAI é parte do ML clássico",0],["A GenAI é a base do ML, e o deep learning é uma técnica de prompt",0]],
+ e:"Segundo a AWS, deep learning é um subconjunto do ML, e a GenAI leva as redes neurais adiante, produzindo saídas novas com base em arquitetura transformer.",s:"dl"},
+
+/* ===== D2: Fundamentos de GenAI (16) ===== */
+{id:14,d:2,k:"Famílias de modelos generativos",sel:1,
+ t:"Um modelo parte de ruído aleatório e, em várias etapas, remove esse ruído até formar uma imagem coerente com o texto do usuário. Que tipo de modelo é esse?",
+ o:[["Modelo de difusão",1],["Rede generativa adversarial (GAN)",0],["Autoencoder variacional (VAE)",0],["Árvore de decisão",0]],
+ e:"Modelos de difusão aprendem a adicionar ruído aos dados e a revertê-lo (denoising), gerando uma amostra nova. A GAN usa um gerador contra um discriminador, e o VAE usa encoder e decoder com espaço latente.",s:"gen"},
+{id:15,d:2,k:"Famílias de modelos generativos",sel:1,
+ t:"Uma equipe quer ampliar um dataset de imagens com amostras sintéticas realistas, treinando uma rede que gera imagens contra outra rede que tenta distinguir as falsas das reais. Qual técnica é essa?",
+ o:[["Rede generativa adversarial (GAN)",1],["Modelo de difusão",0],["Autoencoder variacional (VAE)",0],["Modelo transformer de texto",0]],
+ e:"Na GAN, o gerador cria dados falsos e o discriminador tenta separar o falso do real. A AWS cita as GANs para gerar imagens realistas, transferir estilo e aumentar dados (data augmentation).",s:"gen"},
+{id:16,d:2,k:"Famílias de modelos generativos",sel:1,
+ t:"Qual tipo de modelo generativo aprende uma representação compacta dos dados, chamada espaço latente, usando uma rede encoder e uma rede decoder?",
+ o:[["Autoencoder variacional (VAE)",1],["Rede generativa adversarial (GAN)",0],["Modelo de difusão",0],["Regressão logística",0]],
+ e:"O VAE usa um encoder que mapeia os dados para o espaço latente e um decoder que reconstrói dados a partir dele. A GAN usa gerador e discriminador, e a difusão adiciona e remove ruído.",s:"gen"},
+{id:17,d:2,k:"Transformers",sel:1,
+ t:"Na frase 'O banco aprovou o empréstimo porque o cliente tinha boa renda', o modelo precisa relacionar cada palavra às outras para entender o sentido. Qual mecanismo dos transformers faz isso?",
+ o:[["Self-attention",1],["Chunking",0],["Prompt caching",0],["Top K",0]],
+ e:"O self-attention pondera a importância de cada parte da sequência ao processar cada elemento, e gera embeddings contextuais. Chunking divide documentos, prompt caching reaproveita prompts e Top K é parâmetro de inferência.",s:"gen"},
+{id:18,d:2,k:"Ciclo de vida do FM",sel:1,
+ t:"Uma equipe acabou de fazer o fine-tuning de um modelo de fundação. Segundo o ciclo de vida do FM, qual é a próxima etapa antes do deployment?",
+ o:[["Avaliação",1],["Seleção de dados",0],["Pré-treinamento",0],["Feedback",0]],
+ e:"O guia lista a sequência: seleção de dados, seleção do modelo, pré-treinamento, fine-tuning, avaliação, deployment e feedback. Depois do fine-tuning vem a avaliação.",s:"d2"},
+{id:19,d:2,k:"Tokens e contexto",sel:1,
+ t:"Um manual de 900 páginas excede o limite de tokens que o modelo aceita por requisição. A equipe quer que o assistente responda perguntas sobre o manual. Qual estratégia é a mais adequada?",
+ o:[["Dividir o manual em chunks e recuperar só os trechos relevantes",1],["Comprar Provisioned Throughput para ampliar o limite de contexto",0],["Aumentar o número máximo de tokens da resposta",0],["Enviar o manual inteiro e reduzir a temperature",0]],
+ e:"Dividir em chunks, gerar embeddings e recuperar os trechos relevantes é o fluxo de RAG descrito pela AWS. Provisioned Throughput aumenta a capacidade de processamento, mas não o limite de contexto, e o tamanho da resposta não afeta a entrada.",s:"kb"},
+{id:20,d:2,k:"Embeddings",sel:1,
+ t:"Uma equipe quer reduzir o custo de armazenamento dos vetores de uma Knowledge Base e aceita uma pequena perda de precisão. Segundo a documentação do Bedrock, qual opção atende?",
+ o:[["Vetores binários, com modelo e banco vetorial que os suportem",1],["Vetores float32 com mais dimensões, em um banco vetorial maior",0],["Guardar só o texto bruto, sem gerar embeddings para os chunks",0],["Usar um único chunk grande para cada documento inteiro",0]],
+ e:"Vetores binários usam 1 bit por dimensão e custam menos para armazenar que vetores float32 (32 bits por dimensão), porém são menos precisos. É preciso escolher um modelo de embedding e um banco vetorial que suportem vetores binários.",s:"kb"},
+{id:21,d:2,k:"Provisioned Throughput",sel:1,
+ t:"Qual afirmação sobre o Provisioned Throughput do Amazon Bedrock está correta?",
+ o:[["É cobrado por hora até ser excluído, e compromissos maiores reduzem o preço",1],["É cobrado apenas pelos tokens efetivamente processados",0],["Pode ser excluído a qualquer momento, mesmo no compromisso de 6 meses",0],["Não pode ser usado com modelos customizados",0]],
+ e:"O Provisioned Throughput é cobrado por hora até ser excluído. Compromissos de 1 ou 6 meses dão desconto, mas impedem a exclusão antes do fim do prazo. Ele é obrigatório para usar modelos customizados.",s:"pt"},
+{id:22,d:2,k:"AgentCore",sel:1,
+ t:"Um agente precisa acessar sistemas como Salesforce e Slack em nome do usuário, autenticando pelo provedor de identidade que a empresa já usa (Okta). Qual recurso do AgentCore resolve a autenticação?",
+ o:[["Amazon Bedrock AgentCore Identity",1],["Amazon Bedrock AgentCore Gateway",0],["Amazon Bedrock AgentCore Memory",0],["Amazon Bedrock AgentCore Runtime",0]],
+ e:"O AgentCore Identity gerencia identidade, acesso e autenticação dos agentes e é compatível com provedores como Cognito, Okta e Entra ID. O Gateway transforma APIs em ferramentas MCP, o Memory guarda contexto e o Runtime executa os agentes.",s:"agc"},
+{id:23,d:2,k:"Serviços AWS para GenAI",sel:1,
+ t:"Uma equipe de vendas, sem desenvolvedores, quer pesquisar na web e nos documentos da empresa e receber um relatório com citações das fontes. Qual serviço atende com o MENOR esforço?",
+ o:[["AWS Quick",1],["Amazon Bedrock Knowledge Bases",0],["Amazon SageMaker JumpStart",0],["Strands Agents",0]],
+ e:"O AWS Quick inclui o Quick Research, que pesquisa na web e nos dados da empresa e entrega um relatório com citações, por chat e sem infraestrutura. Knowledge Bases, JumpStart e Strands exigem trabalho de desenvolvimento.",s:"quick"},
+{id:24,d:2,k:"Serviços AWS para GenAI",sel:1,
+ t:"Uma empresa quer usar modelos de fundação de vários provedores por meio de uma única API, sem provisionar nem gerenciar servidores. Qual solução tem o MENOR esforço operacional?",
+ o:[["Amazon Bedrock",1],["Instâncias Amazon EC2 com GPU",0],["Um cluster Amazon EKS com os modelos",0],["Endpoints próprios no SageMaker AI",0]],
+ e:"O Bedrock é totalmente gerenciado e dá acesso a mais de 100 FMs de vários provedores. EC2, EKS e endpoints próprios exigem gerenciar infraestrutura e a hospedagem dos modelos.",s:"bedrock"},
+{id:25,d:2,k:"Serviços AWS para GenAI",sel:1,
+ t:"Uma equipe quer implantar um modelo open source pré-treinado em um endpoint próprio, a partir de um catálogo e pela interface do Studio, sem configurações complexas. Qual recurso usar?",
+ o:[["Amazon SageMaker JumpStart",1],["Amazon Bedrock no modo sob demanda",0],["AWS Quick",0],["Amazon Lex",0]],
+ e:"O JumpStart no Studio implanta modelos pré-treinados de um catálogo em endpoints pré-configurados, com pouca configuração. O Bedrock sob demanda não cria um endpoint próprio, e Quick e Lex têm outras funções.",s:"inf"},
+{id:26,d:2,k:"Vantagens dos serviços AWS",sel:2,
+ t:"Quais DUAS são vantagens de usar serviços gerenciados de IA generativa da AWS, como o Amazon Bedrock?",
+ o:[["Menor barreira de entrada para começar a usar GenAI",1],["Mais rapidez para levar a aplicação ao mercado",1],["Respostas garantidamente livres de alucinação",0],["Dispensa de avaliar o modelo antes do uso",0],["Fim da responsabilidade do cliente pelos seus dados",0]],
+ e:"O guia lista acessibilidade, menor barreira de entrada, eficiência, custo-benefício e rapidez para o mercado. Nenhum serviço elimina alucinações, a avaliação continua necessária e, no modelo de responsabilidade compartilhada, o cliente segue responsável pelos seus dados.",s:"d2"},
+{id:27,d:2,k:"Limitações da GenAI",sel:1,
+ t:"Um regulador exige que a empresa explique por que o LLM gerou uma recomendação específica para um cliente. Qual limitação da GenAI dificulta atender a esse pedido?",
+ o:[["Falta de interpretabilidade",1],["Não determinismo das respostas",0],["Custo por token de entrada",0],["Limite da janela de contexto",0]],
+ e:"A falta de interpretabilidade dificulta explicar como o modelo chegou a uma resposta. O não determinismo faz as respostas variarem, mas não é o que impede a explicação. Custo e janela de contexto não tratam disso.",s:"d2"},
+{id:28,d:2,k:"Métricas de negócio",sel:1,
+ t:"Uma loja passou a gerar descrições de produtos com IA generativa e quer saber se isso aumentou as vendas. Qual indicador é o mais adequado?",
+ o:[["Taxa de conversão",1],["BERTScore",0],["Tokens gerados por descrição",0],["Latência média",0]],
+ e:"A taxa de conversão é uma métrica de negócio citada no guia e mede o impacto nas vendas. BERTScore mede a qualidade do texto, e tokens e latência são indicadores técnicos.",s:"d2"},
+{id:29,d:2,k:"Modelos multimodais",sel:1,
+ t:"Uma equipe de marketing quer gerar imagens de produtos a partir de descrições em texto, usando um modelo da Amazon no Bedrock. Qual modelo escolher?",
+ o:[["Amazon Nova Canvas",1],["Amazon Nova Reel",0],["Amazon Nova Pro",0],["Amazon Nova Micro",0]],
+ e:"O Nova Canvas gera imagens a partir de texto e imagem. O Nova Reel gera vídeos, e o Nova Pro e o Nova Micro são modelos de compreensão que geram texto.",s:"fm"},
+
+/* ===== D3: Aplicações de FMs (18) ===== */
+{id:30,d:3,k:"Custo de customização",sel:1,
+ t:"Uma empresa precisa que o modelo responda sempre em um formato JSON específico. Instruções simples não bastaram. Qual é o próximo passo de MENOR custo?",
+ o:[["Incluir no prompt alguns exemplos do formato esperado",1],["Fazer fine-tuning com milhares de exemplos",0],["Fazer pré-treinamento contínuo do modelo",0],["Destilar um modelo menor a partir de um maior",0]],
+ e:"Dar exemplos no prompt (few-shot, ou in-context learning) não exige treinamento e é a opção mais barata e rápida. Fine-tuning, pré-treinamento contínuo e destilação têm custo de treino e de hospedagem.",s:"pe"},
+{id:31,d:3,k:"Custo de customização",sel:1,
+ t:"Qual lista está em ordem CRESCENTE de custo e esforço de customização de um FM?",
+ o:[["In-context learning, RAG, fine-tuning, pré-treinamento",1],["RAG, pré-treinamento, in-context learning, fine-tuning",0],["Fine-tuning, in-context learning, RAG, pré-treinamento",0],["Pré-treinamento, fine-tuning, RAG, in-context learning",0]],
+ e:"Como regra geral: prompts e exemplos (in-context learning) não alteram o modelo; RAG exige montar a recuperação; fine-tuning treina e exige Provisioned Throughput no Bedrock; pré-treinamento cria o modelo do zero e é o mais caro. O guia cobra esses trade-offs na Task 3.1.",s:"d3"},
+{id:32,d:3,k:"Pré-treinamento contínuo",sel:1,
+ t:"Um escritório tem 50 GB de textos jurídicos SEM rótulos e quer que um FM entenda melhor o vocabulário jurídico. Ele não tem pares de pergunta e resposta. Qual técnica usar?",
+ o:[["Pré-treinamento contínuo com os textos do domínio",1],["Fine-tuning supervisionado com os textos jurídicos",0],["RLHF com avaliações dos advogados",0],["Destilação para um modelo menor",0]],
+ e:"O pré-treinamento contínuo continua o pré-treino de um modelo existente com dados do domínio, em geral sem rótulos. O fine-tuning supervisionado exige pares de entrada e saída. RLHF e destilação têm outros objetivos.",s:"gen_"},
+{id:33,d:3,k:"Fine-tuning",sel:1,
+ t:"Uma empresa tem 5 mil pares de instrução e resposta ideal, revisados por especialistas, e quer que o modelo siga melhor esse tipo de instrução. Qual técnica usar?",
+ o:[["Fine-tuning supervisionado (instruction tuning)",1],["Pré-treinamento contínuo com texto bruto",0],["RAG com os pares em um banco vetorial",0],["Zero-shot prompting com instruções curtas",0]],
+ e:"Pares de entrada e saída rotulados servem ao fine-tuning supervisionado, e instruction tuning é o fine-tuning com pares de instrução e resposta. O pré-treinamento contínuo usa texto sem rótulos.",s:"cust"},
+{id:34,d:3,k:"Fine-tuning por reforço",sel:1,
+ t:"Uma equipe não tem pares rotulados de entrada e saída, mas consegue escrever uma função AWS Lambda que dá uma nota à qualidade de cada resposta do modelo. Qual método de customização do Bedrock usa isso?",
+ o:[["Reinforcement fine-tuning",1],["Fine-tuning supervisionado",0],["Destilação",0],["Pré-treinamento contínuo",0]],
+ e:"No reinforcement fine-tuning, você define funções de recompensa (inclusive com Lambda) que avaliam a qualidade das respostas, sem pares rotulados. O supervisionado exige pares de entrada e saída.",s:"cust"},
+{id:35,d:3,k:"Destilação",sel:1,
+ t:"Na destilação de modelos no Amazon Bedrock, o que o cliente precisa fornecer, no mínimo?",
+ o:[["Prompts do caso de uso, para o teacher gerar as respostas",1],["Os pesos do modelo teacher",0],["Pares rotulados de prompt e resposta, obrigatórios",0],["Documentos indexados em um banco vetorial",0]],
+ e:"Você escolhe o teacher e o student e fornece prompts do seu caso de uso. O Bedrock gera as respostas com o teacher e faz o fine-tuning do student. Pares rotulados são opcionais.",s:"cust"},
+{id:36,d:3,k:"Parâmetros de inferência",sel:1,
+ t:"Um desenvolvedor define Top P igual a 0,9. O que isso faz?",
+ o:[["Considera os tokens até somar 90% da probabilidade acumulada",1],["Considera sempre os 90 tokens mais prováveis da distribuição",0],["Limita o tamanho da resposta a 90% do máximo de tokens",0],["Torna a escolha de tokens 90% mais determinística",0]],
+ e:"O Top P considera a menor fatia de tokens cuja probabilidade acumulada atinge P. Um número fixo de candidatos é o Top K. O tamanho da resposta é controlado por outro parâmetro.",s:"param"},
+{id:37,d:3,k:"Parâmetros de inferência",sel:1,
+ t:"Uma aplicação precisa que o modelo pare de gerar texto assim que produzir a sequência '###'. Qual parâmetro configurar?",
+ o:[["Stop sequences",1],["Top K",0],["Temperature",0],["Penalidade de repetição",0]],
+ e:"Stop sequences definem sequências de caracteres que interrompem a geração. Top K e temperature controlam a variedade, e as penalidades desestimulam repetições.",s:"param"},
+{id:38,d:3,k:"Componentes do prompt",sel:1,
+ t:"Considere o prompt: 'O texto a seguir é uma avaliação de restaurante: [texto da avaliação]. Resuma a avaliação em uma frase.' Qual parte é a instrução?",
+ o:[["'Resuma a avaliação em uma frase'",1],["'O texto a seguir é uma avaliação de restaurante'",0],["O texto da avaliação colado no prompt",0],["Não há instrução, só contexto e entrada",0]],
+ e:"Na documentação do Bedrock, a instrução diz ao modelo o que fazer (resumir). A frase sobre a avaliação de restaurante é o contexto, e o texto colado é a entrada (input).",s:"pe"},
+{id:39,d:3,k:"Riscos de prompt",sel:1,
+ t:"Durante a preparação do dataset de fine-tuning, um fornecedor externo incluiu exemplos falsos para que o modelo passe a recomendar o produto dele. Qual risco é esse?",
+ o:[["Envenenamento (poisoning)",1],["Jailbreaking do modelo",0],["Sequestro (hijacking)",0],["Alucinação do modelo",0]],
+ e:"O envenenamento manipula os dados usados no treinamento para alterar o comportamento do modelo. O jailbreaking atua no prompt em tempo de uso para burlar proteções, e a alucinação é a geração de informação inventada.",s:"d3"},
+{id:40,d:3,k:"Prompt Management",sel:1,
+ t:"Durante a criação de um prompt, a equipe quer testar a mesma mensagem com dois modelos diferentes, comparar as saídas e salvar uma versão para produção. Qual recurso usar?",
+ o:[["Variantes e versões no Bedrock Prompt Management",1],["Denied topics e filtros no Bedrock Guardrails",0],["Fontes de dados no Bedrock Knowledge Bases",0],["Versões de documentação no SageMaker Model Cards",0]],
+ e:"No Prompt Management, uma variante pode mudar a mensagem, o modelo ou a configuração de inferência. Você compara as variantes e salva versões para usar na aplicação.",s:"pm"},
+{id:41,d:3,k:"Métricas de avaliação",sel:1,
+ t:"Em uma avaliação com modelo juiz no Bedrock, qual métrica embutida verifica se a resposta contém informações que não estão no contexto fornecido?",
+ o:[["Faithfulness",1],["Completeness",0],["Relevance",0],["Helpfulness",0]],
+ e:"Faithfulness identifica se a resposta traz informação que não está no prompt, medindo a fidelidade ao contexto. Completeness mede se todas as perguntas foram respondidas, relevance mede a pertinência e helpfulness mede a utilidade.",s:"evm"},
+{id:42,d:3,k:"Métricas de avaliação",sel:1,
+ t:"Uma equipe quer avaliar respostas que usam palavras diferentes das referências, mas têm o mesmo significado. Qual métrica capta melhor a similaridade de sentido?",
+ o:[["BERTScore",1],["ROUGE",0],["BLEU",0],["Accuracy",0]],
+ e:"O BERTScore compara o significado usando embeddings. ROUGE e BLEU se baseiam na sobreposição de palavras, então penalizam paráfrases. Accuracy é métrica de classificação.",s:"gen_"},
+{id:43,d:3,k:"Abordagens de avaliação",sel:1,
+ t:"Uma equipe quer avaliar rapidamente a capacidade de um modelo em uma tarefa de resumo, usando um dataset pronto do próprio Bedrock. Qual abordagem usar?",
+ o:[["Avaliação automática com um dataset embutido",1],["Avaliação com uma equipe de revisores humanos",0],["Bedrock Guardrails com filtros de conteúdo",0],["Documentação em SageMaker Model Cards",0]],
+ e:"A avaliação programática do Bedrock permite usar um dataset embutido ou um dataset próprio para avaliar rapidamente uma tarefa. Revisores humanos são mais lentos, e Guardrails e Model Cards não avaliam desempenho.",s:"ev"},
+{id:44,d:3,k:"Métricas de negócio",sel:1,
+ t:"Uma empresa implantou um agente que agenda manutenções para os clientes. Qual indicador mostra melhor se o agente cumpre o objetivo de negócio?",
+ o:[["Taxa de conclusão de tarefa",1],["ROUGE médio das respostas",0],["Valor configurado do Top K",0],["Média de tokens por resposta",0]],
+ e:"A taxa de conclusão de tarefa mede se o agente realmente agendou a manutenção. O guia a cita entre as métricas de negócio, com satisfação do usuário e custo por interação.",s:"d3"},
+{id:45,d:3,k:"Bancos vetoriais",sel:1,
+ t:"Uma empresa já usa Amazon Aurora PostgreSQL e quer armazenar os embeddings de uma aplicação RAG com o MENOR esforço operacional adicional. Qual opção escolher?",
+ o:[["O próprio Amazon Aurora PostgreSQL como banco vetorial",1],["Amazon S3 Glacier Deep Archive para guardar os vetores",0],["Um novo data warehouse no Amazon Redshift para os vetores",0],["Amazon ElastiCache como banco vetorial principal e único",0]],
+ e:"O guia cita Aurora, OpenSearch Service, Neptune e RDS for PostgreSQL para armazenar embeddings. Reaproveitar o Aurora que já existe evita operar um novo serviço. Glacier é arquivamento de longo prazo.",s:"d3"},
+{id:46,d:3,k:"RAG",sel:1,
+ t:"Qual sequência descreve corretamente a execução de uma consulta em uma aplicação RAG?",
+ o:[["Vetorizar a pergunta, buscar chunks similares, aumentar o prompt e gerar",1],["Gerar a resposta, vetorizar a pergunta, buscar chunks e revisar",0],["Buscar chunks, treinar o modelo, vetorizar a pergunta e gerar",0],["Aumentar o prompt, gerar a resposta e só então buscar chunks",0]],
+ e:"Na execução, um modelo de embedding converte a pergunta em vetor, o índice vetorial retorna os chunks semelhantes, o prompt é aumentado com esse contexto e o modelo gera a resposta. Não há treinamento nesse fluxo.",s:"kb"},
+{id:47,d:3,k:"Agentes x RAG",sel:2,
+ t:"Uma empresa avalia se precisa de um agente de IA ou se basta RAG. Quais DUAS necessidades exigem um agente?",
+ o:[["Abrir um chamado no sistema de suporte em nome do usuário",1],["Consultar o estoque e criar um pedido em várias etapas",1],["Responder perguntas com base nos manuais internos",0],["Citar o documento de origem de cada resposta",0],["Encontrar trechos semelhantes à pergunta do usuário",0]],
+ e:"Agentes decidem passos e usam ferramentas para executar ações em sistemas externos. Responder com base em documentos, citar fontes e buscar trechos semelhantes são funções de RAG.",s:"d3"},
+
+/* ===== D4: Responsible AI (9) ===== */
+{id:48,d:4,k:"Guardrails",sel:1,
+ t:"Um chatbot de RH usa RAG sobre as políticas da empresa. Ele deve bloquear respostas que acrescentem informação ausente nos documentos recuperados. Qual recurso do Bedrock Guardrails usar?",
+ o:[["Contextual grounding check",1],["Denied topics",0],["Content filters",0],["Word filters",0]],
+ e:"O contextual grounding check detecta respostas não fundamentadas na fonte (factualmente imprecisas ou com informação nova) ou irrelevantes para a pergunta, útil em RAG. Os outros filtros bloqueiam assuntos, conteúdo nocivo e palavras.",s:"gr"},
+{id:49,d:4,k:"Guardrails",sel:2,
+ t:"Um banco quer que o assistente (1) não dê conselhos de investimento e (2) mascare números de conta nas respostas. Quais DOIS recursos do Bedrock Guardrails configurar?",
+ o:[["Denied topics",1],["Sensitive information filters",1],["Word filters",0],["Contextual grounding check",0],["Automated Reasoning checks",0]],
+ e:"Denied topics bloqueia assuntos indesejados, como conselho de investimento. Sensitive information filters bloqueia ou mascara dados sensíveis, inclusive com regex. Word filters bloqueia palavras exatas e não entende o assunto da conversa.",s:"gr"},
+{id:50,d:4,k:"Guardrails",sel:1,
+ t:"Uma empresa quer validar se as respostas do assistente sobre reembolso seguem um conjunto de regras lógicas formais da política, com sugestão de correções. Qual recurso do Bedrock Guardrails usar?",
+ o:[["Automated Reasoning checks",1],["Contextual grounding check",0],["Content filters",0],["Denied topics",0]],
+ e:"As Automated Reasoning checks validam as respostas contra um conjunto de regras lógicas, detectam alucinações, sugerem correções e apontam premissas não declaradas. O grounding compara a resposta com a fonte recuperada.",s:"gr"},
+{id:51,d:4,k:"Model Cards",sel:1,
+ t:"Uma equipe quer registrar que um modelo de crédito tem risco 'alto', listar os usos não recomendados e manter um histórico imutável das alterações. Qual recurso usar?",
+ o:[["Amazon SageMaker Model Cards",1],["Amazon Bedrock Model Evaluation",0],["Amazon Bedrock Guardrails",0],["AWS Config",0]],
+ e:"O Model Cards documenta uso pretendido e não pretendido, classificação de risco (desconhecido, baixo, médio ou alto), treino e avaliação. Cada edição gera uma nova versão, formando um registro imutável. O Model Evaluation mede desempenho, mas não documenta governança.",s:"mc"},
+{id:52,d:4,k:"Detecção de viés",sel:1,
+ t:"Um modelo tem 94% de acurácia geral. A equipe quer saber se o desempenho é igual entre faixas etárias. Qual prática é a mais adequada?",
+ o:[["Análise por subgrupo, calculando as métricas de cada faixa",1],["Acompanhar somente a acurácia geral do modelo em produção",0],["Adicionar mais dados ao treino sem verificar a origem deles",0],["Reduzir a temperature para tornar as previsões estáveis",0]],
+ e:"O guia cita a análise por subgrupo, as auditorias humanas e a qualidade dos rótulos para detectar viés. A acurácia geral pode esconder um desempenho ruim em um grupo específico.",s:"d4"},
+{id:53,d:4,k:"Características de IA responsável",sel:1,
+ t:"Um assistente acerta perguntas bem escritas, mas falha quando o usuário digita com erros de ortografia ou formatação incomum. Qual característica de IA responsável precisa melhorar?",
+ o:[["Robustez",1],["Fairness (justiça)",0],["Veracidade",0],["Inclusividade",0]],
+ e:"Robustez é manter o desempenho diante de entradas inesperadas ou variadas. Fairness trata de igualdade entre grupos, e veracidade trata de respostas verdadeiras. As definições são conhecimento geral; o guia lista as características.",s:"gen_"},
+{id:54,d:4,k:"Características de datasets",sel:2,
+ t:"Quais DUAS práticas melhoram um dataset de treinamento para reduzir o risco de viés?",
+ o:[["Balancear a representação dos diferentes grupos",1],["Usar fontes curadas e verificar a qualidade dos rótulos",1],["Duplicar os exemplos do grupo majoritário",0],["Remover os exemplos de grupos minoritários",0],["Coletar dados de uma única região para padronizar",0]],
+ e:"O guia lista inclusividade, diversidade, fontes curadas e dados balanceados. Duplicar o grupo majoritário, remover minorias ou restringir a uma região aumentam o desequilíbrio.",s:"d4"},
+{id:55,d:4,k:"Transparência",sel:1,
+ t:"Uma empresa quer escolher um modelo cujo processo de treinamento, dados e termos de uso possam ser inspecionados. Qual opção favorece a transparência?",
+ o:[["Um modelo open source com dados e licença documentados",1],["O maior modelo disponível, de qualquer origem",0],["Um modelo por API fechada, sem documentação",0],["Qualquer modelo configurado com temperature baixa",0]],
+ e:"O guia cita modelos open source, dados e licenciamento entre as formas de identificar modelos transparentes, junto com Model Cards e Model Evaluations.",s:"d4"},
+{id:56,d:4,k:"Riscos legais da GenAI",sel:1,
+ t:"Um chatbot informou a um cliente uma política de reembolso que não existe. O cliente exigiu o reembolso com base nessa resposta. Qual risco da GenAI esse caso ilustra?",
+ o:[["Alucinação, com risco legal e perda de confiança",1],["Violação de propriedade intelectual de terceiros",0],["Underfitting do modelo de linguagem em produção",0],["Viés demográfico nos dados de treino do modelo",0]],
+ e:"O guia lista alucinações, perda de confiança do cliente e risco ao usuário final entre os riscos legais da GenAI. Uma política inventada e apresentada como fato é uma alucinação.",s:"d4"},
+
+/* ===== D5: Segurança, compliance e governança (9) ===== */
+{id:57,d:5,k:"AWS Config",sel:1,
+ t:"Um auditor pergunta quais permissões do IAM um usuário tinha no dia 1º de março, data de um incidente. Qual serviço permite consultar essa configuração histórica?",
+ o:[["AWS Config",1],["AWS CloudTrail",0],["Amazon Inspector",0],["AWS Trusted Advisor",0]],
+ e:"O AWS Config mostra a política do IAM atribuída a um usuário, grupo ou role em qualquer momento em que estava gravando. O CloudTrail registra ações (quem fez o quê), e não o estado da configuração.",s:"cfg"},
+{id:58,d:5,k:"AWS CloudTrail",sel:1,
+ t:"Uma Knowledge Base do Amazon Bedrock foi excluída ontem. A equipe de segurança precisa descobrir quem fez a exclusão e a que horas. Qual serviço usar?",
+ o:[["AWS CloudTrail",1],["AWS Config",0],["Amazon Inspector",0],["Amazon Macie",0]],
+ e:"O CloudTrail registra como eventos as ações feitas por usuários, roles e serviços, mostrando quem fez qual ação, em qual recurso e quando. O Config registra o estado e as mudanças das configurações.",s:"ct"},
+{id:59,d:5,k:"AWS Artifact",sel:1,
+ t:"Um auditor pede o relatório ISO 27001 da AWS e quer que a empresa revise e aceite um acordo com a AWS para a conta. Qual serviço atende aos dois pedidos?",
+ o:[["AWS Artifact",1],["AWS Config",0],["AWS Trusted Advisor",0],["AWS CloudTrail Lake",0]],
+ e:"O AWS Artifact fornece sob demanda os documentos de conformidade da AWS (ISO, PCI, SOC) e permite revisar, aceitar e acompanhar acordos com a AWS, sem custo.",s:"artifact"},
+{id:60,d:5,k:"AWS Trusted Advisor",sel:1,
+ t:"Uma empresa quer um serviço que inspecione o ambiente AWS e recomende ações para economizar, melhorar a disponibilidade e fechar lacunas de segurança. Qual serviço usar?",
+ o:[["AWS Trusted Advisor",1],["Amazon Inspector",0],["AWS Cost Explorer",0],["AWS Artifact",0]],
+ e:"O Trusted Advisor recomenda ações para economizar, melhorar disponibilidade e desempenho e fechar lacunas de segurança. O Inspector procura vulnerabilidades, o Cost Explorer analisa gastos e o Artifact fornece relatórios.",s:"ta"},
+{id:61,d:5,k:"Amazon Macie",sel:1,
+ t:"Uma empresa quer ser alertada se um bucket do S3 com dados de treinamento ficar acessível publicamente e também descobrir dados pessoais nos objetos. Qual serviço atende aos dois requisitos?",
+ o:[["Amazon Macie",1],["Amazon Inspector",0],["AWS CloudTrail",0],["AWS KMS",0]],
+ e:"O Macie mantém o inventário dos buckets, gera um finding se um bucket se torna público e descobre dados sensíveis, como PII, nos objetos. O Inspector procura vulnerabilidades em EC2, ECR e Lambda.",s:"macie"},
+{id:62,d:5,k:"Scoping Matrix",sel:1,
+ t:"Funcionários usam uma aplicação pública de GenAI de terceiros (Escopo 1 do Generative AI Security Scoping Matrix). O que a AWS recomenda priorizar quanto aos dados enviados?",
+ o:[["Usar dados públicos e não proprietários",1],["Enviar dados de clientes para respostas melhores",0],["Usar dados confidenciais com criptografia KMS",0],["Ignorar os termos de serviço do provedor",0]],
+ e:"Nos Escopos 1 e 2, é preciso cumprir termos de serviço, licenças e soberania de dados. No Escopo 1, a AWS recomenda priorizar dados públicos e não proprietários, porque o provedor pode usar os dados enviados para melhorar seus modelos.",s:"sm"},
+{id:63,d:5,k:"Scoping Matrix",sel:1,
+ t:"Uma empresa treinou o próprio modelo com dados internos de diferentes níveis de sensibilidade (Escopo 5). Segundo a AWS, como o modelo resultante deve ser tratado?",
+ o:[["Com o nível mais alto de sensibilidade dos dados usados",1],["Com o nível mais baixo de sensibilidade dos dados usados",0],["Como público, já que os dados ficam dentro dos pesos",0],["Com o nível médio, para equilibrar o acesso",0]],
+ e:"A AWS recomenda classificar o modelo no nível mais alto de sensibilidade dos dados de treino e restringir a inferência a usuários autorizados nesse nível. Também recomenda evitar PII no treino.",s:"sm"},
+{id:64,d:5,k:"Privacidade no Bedrock",sel:1,
+ t:"O jurídico pergunta se os provedores dos modelos usados no Amazon Bedrock têm acesso aos prompts e às respostas da empresa. Qual é a resposta correta?",
+ o:[["Não. Os modelos rodam em contas do Bedrock, sem acesso dos provedores",1],["Sim. Os provedores recebem os prompts para melhorar os seus modelos",0],["Só quando a empresa usa Provisioned Throughput no lugar do sob demanda",0],["Só quando a empresa não ativa o Bedrock Guardrails nas requisições",0]],
+ e:"O Bedrock copia o software do provedor para contas de implantação operadas pela equipe do serviço. Os provedores não têm acesso a essas contas, nem aos logs, prompts e respostas dos clientes.",s:"dp"},
+{id:65,d:5,k:"Proteção de dados",sel:2,
+ t:"Quais DUAS práticas a AWS recomenda para proteger os dados ao usar o Amazon Bedrock?",
+ o:[["Usar autenticação multifator (MFA) em cada conta",1],["Registrar a atividade de API e de usuários com o AWS CloudTrail",1],["Usar TLS 1.0 para manter compatibilidade com clientes antigos",0],["Guardar e-mails de clientes em tags para facilitar a busca",0],["Compartilhar uma única credencial do IAM entre a equipe",0]],
+ e:"A AWS recomenda MFA, TLS 1.2 ou superior (TLS 1.3 recomendado), CloudTrail, criptografia e usuários individuais com menor privilégio. Ela também recomenda nunca colocar dados sensíveis em tags ou campos de texto livre.",s:"dp"}
+];
+/* converte a chave da fonte no link */
+Q.forEach(q=>{ q.s = SRC[q.s] || q.s; });
+
+/* ---------- utilidades ---------- */
+const app = document.getElementById("app");
+function h(tag, props, ...kids){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(props||{})){
+    if (k==="class") e.className=v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v===true) e.setAttribute(k,"");
+    else if (v!==false && v!=null) e.setAttribute(k,v);
+  }
+  for (const c of kids.flat()){ if (c==null||c===false) continue; e.append(c.nodeType?c:document.createTextNode(String(c))); }
+  return e;
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function fmt(ms){ const s=Math.max(0,Math.floor(ms/1000)); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }
+const LETTERS="ABCDEF";
+const TARGET_PER_Q = 90/65*60*1000;
+let S=null, tick=null;
+const HKEY="aif-sim65b-hist";
+function loadHist(){ try{return JSON.parse(localStorage.getItem(HKEY)||"[]");}catch(e){return [];} }
+function saveHist(x){ try{const a=loadHist();a.push(x);localStorage.setItem(HKEY,JSON.stringify(a.slice(-30)));}catch(e){} }
+
+/* ---------- tela inicial ---------- */
+function renderIntro(){
+  clearInterval(tick); S=null;
+  const hist = loadHist();
+  let mode="exam", mix=true;
+  const total=Q.length;
+  const root = h("div",{},
+    h("h1",{},"Simulado AIF-C01 nº 2: 65 questões, estilo prova"),
+    h("p",{class:"muted"},"AWS Certified AI Practitioner. Questões novas de cenário, com o mesmo tamanho, tempo e distribuição de domínios da prova real."),
+    h("div",{class:"card"},
+      h("h2",{style:"margin-top:0"},"Modo"),
+      h("label",{class:"chk"},h("input",{type:"radio",name:"m",checked:true,onchange:()=>mode="exam"}),
+        h("span",{},h("b",{},"Prova: "),"90 minutos regressivos, marcar para revisão, tela de visão geral antes de finalizar. Gabarito só no final.")),
+      h("label",{class:"chk"},h("input",{type:"radio",name:"m",onchange:()=>mode="study"}),
+        h("span",{},h("b",{},"Estudo: "),"confirma cada resposta e mostra a explicação na hora, sem limite de tempo.")),
+      h("label",{class:"chk"},h("input",{type:"checkbox",checked:true,onchange:e=>mix=e.target.checked}),
+        h("span",{},"Misturar a ordem das questões (como na prova)")),
+      h("div",{class:"btns"},h("button",{class:"pri",onclick:()=>startQuiz({mode,mixOrder:mix})},"Começar"))
+    ),
+    h("div",{class:"card"},
+      h("b",{},"Distribuição ("+total+" questões)"),
+      h("table",{},
+        h("tr",{},h("th",{},"Domínio"),h("th",{},"Peso na prova"),h("th",{},"Questões")),
+        [[1,"20%"],[2,"24%"],[3,"28%"],[4,"14%"],[5,"14%"]].map(([d,w])=>h("tr",{},h("td",{},"D"+d+". "+DOMAINS[d]),h("td",{},w),h("td",{},Q.filter(q=>q.d===d).length)))
+      ),
+      h("p",{class:"muted"},"Há questões de escolha única e de selecionar duas respostas. Nas de selecionar várias, é preciso marcar TODAS as corretas para pontuar. Não há penalidade por chute, então não deixe questões em branco."),
+      h("p",{class:"muted"},"Na prova real, 15 das 65 questões não valem pontos, mas você não sabe quais. Aqui todas contam, então o percentual não é igual ao da prova.")
+    ),
+    hist.length ? h("div",{class:"card"},h("b",{},"Tentativas anteriores neste navegador"),
+      h("table",{},
+        h("tr",{},h("th",{},"Data"),h("th",{},"Modo"),h("th",{},"Acertos"),h("th",{},"Tempo")),
+        hist.slice().reverse().slice(0,8).map(x=>h("tr",{},h("td",{},x.date),h("td",{},x.mode==="exam"?"Prova":"Estudo"),h("td",{},x.ok+"/"+x.n+" ("+x.pct+"%)"),h("td",{},x.time))))
+    ) : null
+  );
+  app.replaceChildren(root);
+}
+
+/* ---------- execução ---------- */
+function startQuiz(opts){
+  let base = opts.ids ? Q.filter(q=>opts.ids.includes(q.id)) : Q.slice();
+  if (opts.mixOrder) shuffle(base);
+  const items = base.map(q=>({q, order: shuffle(q.o.map((_,i)=>i))}));
+  S = {mode:opts.mode, items, i:0, ans:items.map(()=>[]), locked:items.map(()=>false), flag:items.map(()=>false),
+       start:Date.now(), limit: opts.mode==="exam" ? Math.round(items.length*TARGET_PER_Q) : null};
+  clearInterval(tick);
+  tick = setInterval(onTick,1000);
+  renderQuestion();
+}
+function onTick(){
+  if(!S) return;
+  const el=document.getElementById("timer"), ms=Date.now()-S.start;
+  if (S.limit){
+    const rem=S.limit-ms;
+    if (rem<=0){ finish(); return; }
+    if (el){ el.textContent=fmt(rem); el.classList.toggle("late",rem<5*60*1000); }
+  } else if (el) el.textContent=fmt(ms);
+}
+function topbar(label){
+  const ms=Date.now()-S.start;
+  const shown = S.limit ? fmt(S.limit-ms) : fmt(ms);
+  return h("div",{class:"top"},h("span",{},label),
+    h("span",{},(S.limit?"Tempo restante: ":"Tempo: "),h("span",{id:"timer",class:"timer"},shown)));
+}
+function isCorrect(it, picks){
+  const right = it.q.o.map((o,i)=>o[1]?i:-1).filter(i=>i>=0).sort().join(",");
+  const mine = picks.map(p=>it.order[p]).sort().join(",");
+  return right===mine && picks.length>0;
+}
+function go(i){ S.i=i; renderQuestion(); window.scrollTo(0,0); }
+function toggleFlag(){ S.flag[S.i]=!S.flag[S.i]; renderQuestion(); }
+
+function renderQuestion(){
+  const it=S.items[S.i], q=it.q, picks=S.ans[S.i], locked=S.locked[S.i], n=S.items.length;
+  const study = S.mode==="study", need=q.sel;
+  const optNodes = it.order.map((orig,p)=>{
+    const picked = picks.includes(p);
+    let cls="opt"+(picked?" sel":"")+(locked?" locked":"");
+    if (locked){ if (q.o[orig][1]) cls="opt locked ok"; else if (picked) cls="opt locked bad"; }
+    return h("label",{class:cls},
+      h("input",{type:need===1?"radio":"checkbox",name:"o",checked:picked,disabled:locked,onchange:()=>pick(p)}),
+      h("span",{class:"letter"},LETTERS[p]+")"),
+      h("span",{},q.o[orig][0]));
+  });
+  const ok = locked && isCorrect(it,picks);
+  const btns = h("div",{class:"btns"});
+  if (study){
+    if (!locked) btns.append(h("button",{class:"pri",disabled:picks.length!==need,onclick:confirmAns},"Confirmar"));
+    else btns.append(h("button",{class:"pri",onclick:()=>S.i===n-1?finish():go(S.i+1)},S.i===n-1?"Finalizar":"Próxima"));
+  } else {
+    if (S.i>0) btns.append(h("button",{class:"sec",onclick:()=>go(S.i-1)},"Anterior"));
+    btns.append(h("button",{class:"sec",onclick:toggleFlag},S.flag[S.i]?"Desmarcar revisão":"Marcar para revisão"));
+    btns.append(h("button",{class:"pri",onclick:()=>S.i===n-1?renderOverview():go(S.i+1)},S.i===n-1?"Revisar e finalizar":"Próxima"));
+  }
+  const bar = h("div",{class:"top"});
+  app.replaceChildren(
+    topbar("Questão "+(S.i+1)+" de "+n),
+    h("div",{class:"bar"},h("div",{style:"width:"+((S.i+1)/n*100)+"%"})),
+    h("div",{class:"card"},
+      h("span",{class:"badge"},"D"+q.d+" · "+DOMAINS[q.d]),
+      need>1 ? h("span",{class:"badge",style:"margin-left:6px"},"Selecione "+(need===2?"DUAS":"TRÊS")) : null,
+      S.flag[S.i] ? h("span",{class:"badge flagged",style:"margin-left:6px"},"⚑ Marcada para revisão") : null,
+      h("div",{class:"qtext"},q.t),
+      optNodes,
+      locked ? h("div",{class:"fb "+(ok?"ok":"bad")},h("b",{},ok?"Correto. ":"Incorreto. "),q.e,h("div",{class:"src"},"Fonte: "+q.s)) : null,
+      btns),
+    !study ? h("div",{class:"btns"},h("button",{class:"sec",onclick:renderOverview},"Visão geral das questões")) : null
+  );
+}
+function pick(p){
+  const q=S.items[S.i].q, a=S.ans[S.i];
+  if (q.sel===1) S.ans[S.i]=[p];
+  else { const k=a.indexOf(p); if(k>=0) a.splice(k,1); else if(a.length<q.sel) a.push(p); }
+  renderQuestion();
+}
+function confirmAns(){ S.locked[S.i]=true; renderQuestion(); }
+
+function renderOverview(){
+  const n=S.items.length;
+  const answered=S.ans.filter(a=>a.length>0).length, flagged=S.flag.filter(Boolean).length;
+  const grid=h("div",{class:"grid"}, S.items.map((it,i)=>{
+    const cls="cell"+(S.ans[i].length>0?" done":"")+(S.flag[i]?" flag":"");
+    return h("button",{class:cls,onclick:()=>go(i)},String(i+1)+(S.flag[i]?" ⚑":""));
+  }));
+  app.replaceChildren(
+    topbar("Visão geral"),
+    h("div",{class:"card"},
+      h("h2",{style:"margin-top:0"},"Revise antes de finalizar"),
+      h("p",{},h("b",{},answered+" respondidas"),", "+(n-answered)+" sem resposta, "+flagged+" marcadas para revisão."),
+      h("div",{class:"legend"},h("span",{},"Verde: respondida"),h("span",{},"Cinza: sem resposta"),h("span",{},"Contorno laranja ⚑: marcada")),
+      grid,
+      h("p",{class:"muted"},"Questões sem resposta contam como erradas. Clique em um número para voltar a ela."),
+      h("div",{class:"btns"},
+        h("button",{class:"sec",onclick:()=>go(S.i)},"Voltar às questões"),
+        h("button",{class:"pri",onclick:tryFinish},"Finalizar prova")))
+  );
+  window.scrollTo(0,0);
+}
+function tryFinish(){
+  const blank=S.ans.filter(a=>a.length===0).length;
+  if (blank>0 && !confirm("Há "+blank+" questão(ões) sem resposta. Elas contam como erradas. Finalizar mesmo assim?")) return;
+  finish();
+}
+
+/* ---------- resultado ---------- */
+function finish(){
+  clearInterval(tick);
+  const elapsed = Math.min(Date.now()-S.start, S.limit||Infinity);
+  const res = S.items.map((it,i)=>({it, picks:S.ans[i], ok:isCorrect(it,S.ans[i]), blank:S.ans[i].length===0}));
+  const n=res.length, ok=res.filter(r=>r.ok).length, pct=Math.round(ok/n*1000)/10;
+  const scaled=Math.round(100+pct/100*900);
+  const now=new Date();
+  const date=now.toLocaleDateString("pt-BR")+" "+now.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  saveHist({date,mode:S.mode,ok,n,pct:Math.round(pct),time:fmt(elapsed)});
+  const mode=S.mode, limit=S.limit;
+
+  const byD={}; Object.keys(DOMAINS).forEach(d=>byD[d]={ok:0,n:0});
+  res.forEach(r=>{const d=r.it.q.d; byD[d].n++; if(r.ok) byD[d].ok++;});
+  const wrong=res.filter(r=>!r.ok);
+  const blanks=res.filter(r=>r.blank).length;
+  const topics={}; wrong.forEach(r=>{topics[r.it.q.k]=(topics[r.it.q.k]||0)+1;});
+  const summary = [
+    "Simulado AIF-C01 65q nº 2 ("+n+" questões, modo "+(mode==="exam"?"prova":"estudo")+")",
+    "Acertos: "+ok+"/"+n+" ("+pct+"%) | Estimativa linear: "+scaled+"/1000 | Tempo: "+fmt(elapsed)+" | Em branco: "+blanks,
+    "Por domínio: "+Object.keys(DOMAINS).map(d=>"D"+d+" "+byD[d].ok+"/"+byD[d].n).join(" | "),
+    "IDs das questões erradas: "+(wrong.map(r=>r.it.q.id).sort((a,b)=>a-b).join(", ")||"nenhuma"),
+    "Temas a rever: "+(Object.keys(topics).join("; ")||"nenhum")
+  ].join("\n");
+  const pass = pct >= 66.7;
+  const wrongIds = wrong.map(r=>r.it.q.id);
+  let onlyWrong=false;
+  const reviewBox=h("div",{});
+  function drawReview(){
+    reviewBox.replaceChildren(...res.filter(r=>!onlyWrong||!r.ok).map(r=>{
+      const q=r.it.q;
+      return h("div",{class:"rv"},
+        h("div",{},h("span",{class:"pill "+(r.ok?"ok":"bad")},r.ok?"Correta":(r.blank?"Em branco":"Errada")),
+          " ",h("span",{class:"badge"},"ID "+q.id+" · D"+q.d+" · "+q.k)),
+        h("div",{class:"qtext"},q.t),
+        r.it.order.map((orig,p)=>{
+          const right=q.o[orig][1], picked=r.picks.includes(p);
+          return h("div",{class:"opt locked"+(right?" ok":(picked?" bad":""))},h("span",{class:"letter"},LETTERS[p]+")"),
+            h("span",{},q.o[orig][0]+(picked?"  ← sua resposta":"")+(right?"  ✔":"")));
+        }),
+        h("div",{class:"fb "+(r.ok?"ok":"bad")},q.e,h("div",{class:"src"},"Fonte: "+q.s)));
+    }));
+  }
+  drawReview();
+  const ta=h("textarea",{readonly:true},summary);
+  app.replaceChildren(...[
+    h("h1",{},"Resultado"),
+    h("div",{class:"card"},
+      h("div",{class:"row"},
+        h("div",{class:"big"},pct+"%"),
+        h("div",{},h("b",{},ok+" corretas"),"  ·  "+(n-ok)+" incorretas"+(blanks?" ("+blanks+" em branco)":"")),
+        h("div",{class:"muted"},"Tempo: "+fmt(elapsed)+(limit?" de "+fmt(limit):""))),
+      h("p",{},"Estimativa linear: ",h("b",{},scaled+" / 1000"),". A AWS usa pontuação escalonada própria, então este número é só uma referência. A nota mínima da prova é 700 (cerca de 66,7% nessa conta). ",
+        h("b",{},pass?"Acima da linha de referência.":"Abaixo da linha de referência.")),
+      h("p",{class:"muted"},"Um único simulado é uma amostra. Repita com questões diferentes antes de concluir se está pronto.")
+    ),
+    h("div",{class:"card"},
+      h("h2",{style:"margin-top:0"},"Por domínio"),
+      h("table",{},
+        h("tr",{},h("th",{},"Domínio"),h("th",{},"Acertos"),h("th",{},"%"),h("th",{},"")),
+        Object.keys(DOMAINS).map(d=>{const x=byD[d],p=x.n?Math.round(x.ok/x.n*100):0;
+          return h("tr",{},h("td",{},"D"+d+". "+DOMAINS[d]),h("td",{},x.ok+"/"+x.n),h("td",{},p+"%"),
+            h("td",{},h("span",{class:"pill "+(p>=67?"ok":"bad")},p>=67?"Ok":"Reforçar")));}))
+    ),
+    wrong.length ? h("div",{class:"card"},
+      h("h2",{style:"margin-top:0"},"Temas para rever"),
+      h("div",{class:"tags"},Object.keys(topics).map(t=>h("span",{},t+(topics[t]>1?" ("+topics[t]+")":""))))
+    ) : null,
+    h("div",{class:"card"},
+      h("h2",{style:"margin-top:0"},"Resumo para copiar"),
+      h("p",{class:"muted"},"Cole este texto no chat para eu montar a próxima revisão com base nos seus erros."),
+      ta,
+      h("div",{class:"btns"},
+        h("button",{class:"pri",onclick:()=>copy(ta)},"Copiar resumo"),
+        wrong.length?h("button",{onclick:()=>startQuiz({mode:mode,mixOrder:true,ids:wrongIds})},"Refazer só os erros ("+wrong.length+")"):null,
+        h("button",{class:"sec",onclick:renderIntro},"Voltar ao início"))
+    ),
+    h("div",{class:"card"},
+      h("h2",{style:"margin-top:0"},"Revisão das questões"),
+      h("label",{class:"chk"},h("input",{type:"checkbox",onchange:e=>{onlyWrong=e.target.checked;drawReview();}}),h("span",{},"Mostrar só as que errei ou deixei em branco")),
+      reviewBox)
+  ].filter(Boolean));
+  window.scrollTo(0,0);
+}
+function copy(ta){
+  ta.select();
+  let done=false;
+  try{ if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(ta.value); done=true; } }catch(e){}
+  if(!done){ try{ done=document.execCommand("copy"); }catch(e){} }
+  const b=document.activeElement; if(b&&b.tagName==="BUTTON"){const t=b.textContent;b.textContent=done?"Copiado":"Selecione e copie (Ctrl+C)";setTimeout(()=>b.textContent=t,1800);}
+}
+
+renderIntro();
+</script>
+</body>
+</html>
